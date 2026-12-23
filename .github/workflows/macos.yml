@@ -1,0 +1,28 @@
+name: macOS
+
+# Not part of CI: GitHub often has no macOS runner available, which cancels the
+# job and would block pull requests and the merge queue.
+# https://github.com/actions/runner-images/issues/15291
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Check (x86_64-apple-darwin)
+    runs-on: macos-15
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/setup-target
+        with:
+          target: x86_64-apple-darwin
+
+      - run: cargo build --target x86_64-apple-darwin -p espflash -p cargo-espflash
+      - run: cargo run --target x86_64-apple-darwin -p cargo-espflash -- espflash completions bash
+      - run: cargo run --target x86_64-apple-darwin -p espflash -- completions bash
